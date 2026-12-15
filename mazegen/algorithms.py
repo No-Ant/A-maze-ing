@@ -1,4 +1,5 @@
 import random
+from collections import deque
 
 N, E, S, W = 1, 2, 4, 8
 
@@ -7,6 +8,13 @@ moves: dict[tuple[int, int], tuple[int, int]] = {
     (-1, 0): (E, W),
     (0, -1): (S, N),
     (1, 0): (W, E)
+}
+
+print_moves = {
+    1: "N",
+    2: "E",
+    4: "S",
+    8: "W"
 }
 
 drawing: list[str] = [
@@ -19,16 +27,17 @@ drawing: list[str] = [
 
 
 def write_output(
-    # only for testing
     grid: list[list[int]],
-    path: str,
+    file_path: str,
     entry: tuple[int, int],
-    exit: tuple[int, int]
+    exit: tuple[int, int],
+    path: list[tuple[int, int]]
 ) -> None:
+    # only for testing
     width = len(grid[0])
     height = len(grid)
     try:
-        with open(path, "w") as file:
+        with open(file_path, "w") as file:
             for y in range(height):
                 if y != 0:
                     file.write("\n")
@@ -37,6 +46,7 @@ def write_output(
             file.write("\n\n")
             file.write(f"{entry[0]},{entry[1]}\n")
             file.write(f"{exit[0]},{exit[1]}\n")
+            file.write(get_path(path))
     except (OSError, UnicodeDecodeError) as e:
         raise Exception(f"Error opening output file: {e}") from e
 
@@ -68,6 +78,17 @@ def draw(grid: list[list[int]]) -> str:
         bottom += ("---" if grid[height - 1][x] & S else "   ") + "+"
     lines.append(bottom)
     return "\n".join(lines)
+
+
+def is_open(
+    grid: list[list[int]],
+    og: tuple[int, int],
+    nxt: tuple[int, int]
+) -> bool:
+    x, y = og
+    nx, ny = nxt
+    wall = moves[(x - nx, y - ny)][0]
+    return not (grid[y][x] & wall)
 
 
 def in_bounds(x: int, y: int, width: int, height: int) -> bool:
@@ -228,6 +249,45 @@ def braid(
     return grid
 
 
+def breadth_first_search(
+    grid: list[list[int]],
+    start: tuple[int, int],
+    finish: tuple[int, int]
+) -> list[tuple[int, int]]:
+    visited: set[tuple[int, int]] = {start}
+    queue = deque([(start, [start])])
+    while queue:
+        (x, y), path = queue.popleft()
+        if (x, y) == finish:
+            return path
+        options: list[tuple[int, int]] = [
+            (x + 1, y),
+            (x - 1, y),
+            (x, y + 1),
+            (x, y - 1)
+        ]
+        options = [
+            (nx, ny) for nx, ny in options
+            if in_bounds(nx, ny, width, height) and
+            (nx, ny) not in visited and
+            is_open(grid, (x, y), (nx, ny))
+        ]
+        for option in options:
+            queue.append((option, path + [option]))
+            visited.add(option)
+    return []
+
+
+def get_path(path: list[tuple[int, int]]) -> str:
+    i = 0
+    str_path = ""
+    for i in range(len(path) - 1):
+        x = path[i][0] - path[i + 1][0]
+        y = path[i][1] - path[i + 1][1]
+        str_path += print_moves[moves[(x, y)][0]]
+    return str_path
+
+
 if __name__ == "__main__":
     width, height = 15, 13
 
@@ -236,7 +296,10 @@ if __name__ == "__main__":
     rng = random.Random(random.randint(0, 10000000000000000))
 
     grid = rbt(grid, (0, 0), rng)
-    grid = braid(grid, rng)
-    write_output(grid, "output.txt", (0, 0), (12, 9))
+    path = breadth_first_search(grid, (0, 0), (12, 9))
+    # grid = braid(grid, rng)
+    write_output(grid, "output.txt", (0, 0), (12, 9), path)
     drawing = draw(grid)
     print(drawing)
+    print(path)
+    print(get_path(path))
