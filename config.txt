@@ -1,0 +1,87 @@
+MISSING VERIFICATIONS:
+
+======THIS PROTECTIONS NEEDS TO BE TESTED AND INCLUDED IN THE PROGRAM===========
+
+
+Configuração (subject IV.3 e evaluation sheet, "Error Management")
+===============================================================
+
+FICHEIRO:
+
+Ficheiro de configuração não existe ou não se consegue abrir
+Ficheiro vazio, ou sem nenhuma linha válida
+OUTPUT_FILE sem valor
+
+Ficheiro de saída (subject IV.5)
+
+Não é possível criar ou escrever o ficheiro (permissões, pasta inexistente, disco cheio)
+
+
+
+
+INPUT RECIEVED IN CONFIG.TXT:
+
+
+Linha sem o sinal =
+Chave obrigatória em falta: WIDTH, HEIGHT, ENTRY, EXIT, OUTPUT_FILE ou PERFECT
+Chave desconhecida
+Letras no lugar de números em WIDTH ou HEIGHT
+Valor de PERFECT diferente de True ou False
+Formato errado em ENTRY ou EXIT (sem vírgula, mais de duas partes, ou não numérico)
+Espaços antes ou depois de uma chave ou valor (fora de linhas vazias e comentários)
+
+
+
+
+Chaves em minúsculas (subject IV.3 e evaluation sheet, "Format")
+====================================================================
+
+A sheet diz que KEY=VALUE em minúsculas também é aceite. O código atual não aceita;
+Isto é um comportamento a acrescentar, não uma protecção, mas está na sheet.
+
+
+
+Valores impossíveis (subject IV.1 e evaluation sheet, "Maze generation")
+====================================================================
+
+SCOPES OF THE INPUT IN CONFIG.TXT:
+
+Largura ou altura menores que 3
+Largura ou altura negativas ou zero
+Entrada ou saída fora do labirinto (x ou y negativo, ou maior ou igual à dimensão)
+Entrada igual à saída
+Entrada ou saída dentro do padrão "42"
+
+Tamanho demasiado grande (não está na sheet, mas evita que o programa fique preso)
+
+
+Padrão "42" (subject IV.4)
+======================================================================
+
+Labirinto pequeno demais para o "42": deve aparecer uma mensagem na consola;
+o programa continua sem o padrão
+
+
+Menu e entradas do utilizador (subject V e evaluation sheet, "no unexpected termination")
+=======================================================================================
+
+INPUTS WHILE THE PROGRAM IS RUNNING:
+
+Texto em vez de número no menu
+Número fora do intervalo do menu
+Ctrl+C ou fim de entrada (EOF) durante o input
+Ctrl+C durante a geração do labirinto
+Labirinto sem caminho entre entrada e saída (não devia acontecer, mas deve ser tratado)
+
+
+
+COLOURS:
+
+
+WHITE = "\033[47m  \033[0m"
+GREEN = "\033[48;2;34;51;0m  \033[0m"
+RED = "\033[48;2;87;0;0m  \033[0m"
+BLUE = "\033[48;2;0;0;87m  \033[0m"
+PURPLE = "\033[48;2;66;0;66m  \033[0m"
+
+WALL_PALETTE: list[str] = [WHITE, RED, GREEN, PURPLE, BLUE]
