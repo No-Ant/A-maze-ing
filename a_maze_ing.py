@@ -30,7 +30,11 @@ if __name__ == "__main__":
         print("Error: Please run with 'python3 a_maze_ing.py config.txt'")
         sys.exit(1)
 
-    settings = validate_values(get_values(sys.argv[1]))
+    try:
+        settings = validate_values(get_values(sys.argv[1]))
+    except ConfigError as e:
+        print(e)
+        sys.exit(1)
     width = settings["WIDTH"]
     height = settings["HEIGHT"]
     seed = settings.get("SEED", random.randint(0, 10**9))

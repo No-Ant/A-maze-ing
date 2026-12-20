@@ -43,4 +43,4 @@ lint-strict: install
 	$(VENV)/bin/flake8 .
 	$(VENV)/bin/mypy . --strict
 
-.PHONY: install run debug build clean lint lint-strict
+.PHONY: install run debug build clean fclean lint lint-strict

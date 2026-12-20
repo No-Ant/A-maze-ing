@@ -110,7 +110,7 @@ def validate_values(values: dict[str, Any]) -> Config:
     ]
     for key in values:
         if key not in valid_parameters:
-            raise ConfigError("Invalid key!")
+            raise ConfigError(f"Invalid key! {key!r}")
     for key in mandatory:
         if key not in values:
             raise ConfigError(f"Missing key! Must have at least: {mandatory}")
