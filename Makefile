@@ -22,13 +22,16 @@ debug: install
 
 build: install
 	rm -rf dist
-	$(UV) build
-	cp dist/mazegen-* .
+	$(UV) build --wheel
+	cp dist/mazegen-*.whl .
 
 clean:
 	find . -type d -name "__pycache__" -exec rm -rf {} +
 	find . -type d -name ".mypy_cache" -exec rm -rf {} +
 	rm -rf dist
+
+fclean: clean
+	rm -rf .venv output.txt
 
 lint: install
 	$(VENV)/bin/flake8 .

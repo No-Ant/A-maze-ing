@@ -1,3 +1,13 @@
+from mazegen import moves
+
+print_moves = {
+    1: "N",
+    2: "E",
+    4: "S",
+    8: "W"
+}
+
+
 class OutputError(Exception):
     def __init__(self, message: str = "Output error!") -> None:
         super().__init__(message)
