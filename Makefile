@@ -28,7 +28,7 @@ build: install
 clean:
 	find . -type d -name "__pycache__" -exec rm -rf {} +
 	find . -type d -name ".mypy_cache" -exec rm -rf {} +
-	rm -rf build dist *.egg-info
+	rm -rf dist
 
 lint: install
 	$(VENV)/bin/flake8 .
