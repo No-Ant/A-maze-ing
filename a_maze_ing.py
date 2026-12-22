@@ -1,8 +1,6 @@
-from typing import TypedDict, Any, cast
-from typing_extensions import NotRequired
 from mazegen import MazeGenerator
 from config_parser import ConfigError, get_values, validate_values
-from output import OutputError, get_path, write_output
+from output import OutputError, write_output
 from display import Display
 import sys
 import os
@@ -25,6 +23,7 @@ def colors_for(wall: str) -> list[str]:
     path = BLUE if wall == WHITE else WHITE
     return [wall, entry, exit_color, path]
 
+
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         print("Error: Please run with 'python3 a_maze_ing.py config.txt'")
@@ -41,22 +40,29 @@ if __name__ == "__main__":
     rng = random.Random(seed)
 
     show = Display(
-        MazeGenerator(width, height,
-            settings["ENTRY"], settings["EXIT"],
-            settings["OUTPUT_FILE"], settings["PERFECT"], seed
-        )    
+        MazeGenerator(
+            width,
+            height,
+            settings["ENTRY"],
+            settings["EXIT"],
+            settings["OUTPUT_FILE"],
+            settings["PERFECT"],
+            seed
+        )
     )
-    if show.maze.entry in show.maze.ft_symbol() or show.maze.exit in show.maze.ft_symbol():
+    if show.maze.entry in show.maze.ft_symbol() or \
+            show.maze.exit in show.maze.ft_symbol():
         print("Error: ENTRY and EXIT must not be inside the '42' pattern")
         sys.exit(1)
 
-    path = show.generate(rng)
+    path = show.get_path(rng)
     try:
         write_output(
             show.maze.grid,
             settings["OUTPUT_FILE"],
-            show.maze.entry, 
-            show.maze.exit, path
+            show.maze.entry,
+            show.maze.exit,
+            path
         )
     except OutputError as e:
         print(e)
