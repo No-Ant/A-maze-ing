@@ -1,14 +1,26 @@
+"""Read and validate the configuration file of the maze generator.
+
+Each line holds one KEY=VALUE pair. Empty lines and lines starting with
+'#' are ignored.
+"""
+
 from typing import TypedDict, Any, cast
 from typing_extensions import NotRequired
 
 
 class ConfigError(Exception):
+    """Raised when the configuration file is unreadable or has invalid values."""
 
     def __init__(self, message: str = "Config error!") -> None:
         super().__init__(message)
 
 
 class Config(TypedDict):
+    """Validated configuration values.
+
+    SEED is optional (NotRequired); all the other keys are mandatory.
+    """
+
     WIDTH: int
     HEIGHT: int
     ENTRY: tuple[int, int]
@@ -19,6 +31,21 @@ class Config(TypedDict):
 
 
 def get_values(path: str) -> dict[str, Any]:
+    """Read a configuration file and return its values in a dictionary.
+
+    Each value is converted to the type its key expects: int for WIDTH,
+    HEIGHT and SEED, bool for PERFECT, a tuple of two ints for ENTRY and
+    EXIT, and str for the rest.
+
+    Args:
+        path: Path of the configuration file.
+
+    Returns:
+        A dictionary mapping each key to its converted value.
+
+    Raises:
+        ConfigError: If the file cannot be opened or a line is malformed.
+    """
 
     values: dict = {}
     key_value: list = []
@@ -93,6 +120,20 @@ def get_values(path: str) -> dict[str, Any]:
 
 
 def validate_values(values: dict[str, Any]) -> Config:
+    """Check the configuration values and return them as a Config.
+
+    Args:
+        values: Values as returned by get_values.
+
+    Returns:
+        The same values, typed as Config.
+
+    Raises:
+        ConfigError: If a key is unknown, a mandatory key is missing, the
+            maze is smaller than 3x3, entry and exit are equal, or either
+            point is outside the grid.
+    """
+
     valid_parameters: list = [
         "WIDTH",
         "HEIGHT",

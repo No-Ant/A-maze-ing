@@ -1,18 +1,50 @@
+"""Display the maze in the terminal, with walls, entry, exit and path in colour."""
+
 from mazegen import MazeGenerator, E, S
 import random
 
 
 class Display():
+    """Render a MazeGenerator in the terminal using ANSI colour codes.
+
+    Args:
+        maze: The maze to display.
+    """
+
     def __init__(self, maze: MazeGenerator) -> None:
+        """Store the maze to be displayed."""
+
         self.maze = maze
 
     def get_path(self, rng: random.Random) -> list[tuple[int, int]]:
+        """Generate the maze and return the shortest path from entry to exit.
+
+        The maze is carved first. If it is not perfect, extra passages are
+        opened (braiding).
+
+        Args:
+            rng: Random generator used by the generation steps.
+
+        Returns:
+            The list of cells from entry to exit, both included.
+        """
+
         self.maze.rbt(rng)
         if not self.maze.perfect:
             self.maze.braid(rng)
         return self.maze.breadth_first_search()
 
     def display_cells(self) -> list[list[int]]:
+        """Build the tile grid that represents the walls of the maze.
+
+        Cells sit on odd tile coordinates and the passages between them on
+        even ones. The grid is (2 * height + 1) rows by (2 * width + 1)
+        columns.
+
+        Returns:
+            A 2D list where 1 is a wall tile and 0 is an open tile.
+        """
+
         tiles = [
             [1 for i in range(2 * self.maze.width + 1)]
             for i in range(2 * self.maze.height + 1)
@@ -33,6 +65,18 @@ class Display():
         self,
         path: list[tuple[int, int]]
     ) -> set[tuple[int, int]]:
+        """Return the set of tiles that make up the path.
+
+        For each step, the tiles of both cells and the tile of the passage
+        between them are added.
+
+        Args:
+            path: Cells from entry to exit.
+
+        Returns:
+            The (x, y) tile coordinates to highlight.
+        """
+
         tiles: set[tuple[int, int]] = set()
         for (x1, y1), (x2, y2) in zip(path, path[1:]):
             tiles.add((2 * x1 + 1, 2 * y1 + 1))
@@ -45,6 +89,13 @@ class Display():
         colors: list[str],
         path: None | list[tuple[int, int]]
     ) -> None:
+        """Print the maze to the terminal, one line per row of tiles.
+
+        Args:
+            colors: ANSI strings for [wall, entry, exit, path].
+            path: Path to highlight. If empty, no path is highlighted.
+        """
+
         tiles = self.display_cells()
         entry_tile = (2 * self.maze.entry[0] + 1, 2 * self.maze.entry[1] + 1)
         exit_tile = (2 * self.maze.exit[0] + 1, 2 * self.maze.exit[1] + 1)

@@ -1,3 +1,8 @@
+"""Entry point of A-Maze-ing: a menu-driven maze viewer.
+
+Run it with: python3 a_maze_ing.py config.txt
+"""
+
 from mazegen import MazeGenerator
 from config_parser import ConfigError, get_values, validate_values
 from output import OutputError, write_output
@@ -17,7 +22,18 @@ WALL_PALETTE: list[str] = [WHITE, RED, GREEN, PURPLE, BLUE]
 
 
 def colors_for(wall: str) -> list[str]:
-    """Devolve [parede, entrada, saída, caminho] para uma cor de parede."""
+    """Return the colours for the walls, entry, exit and path.
+
+    The entry, exit and path colours are chosen so they differ from the
+    wall colour.
+
+    Args:
+        wall: ANSI colour used for the walls.
+
+    Returns:
+        A list [wall, entry, exit, path] of ANSI colour strings.
+    """
+
     entry = BLUE if wall == RED else RED
     exit_color = PURPLE if wall == GREEN else GREEN
     path = BLUE if wall == WHITE else WHITE
