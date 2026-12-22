@@ -16,10 +16,11 @@ make debug        # run the program in the debugger
 make lint         # flake8 & mypy with subject flags
 make lint-strict  # flake8 & mypy --strict
 make clean        # remove __pycache__ & .mypy_cache
+make fclan        # same as clean, removes venv
 ```
 
 
-### After running "python3 a_maze_ing.py config.txt" our menu will display 4 options:
+ After running `python3 a_maze_ing.py config.txt` or `make run` our menu will display 4 options:
 
 ```
 1. Re-generate a new maze (with a new random seed)
@@ -33,9 +34,9 @@ make clean        # remove __pycache__ & .mypy_cache
 | Key | Meaning | Example |
 |---|---|---|
 | `WIDTH` | Number of columns (whole number, at least 1) | `WIDTH=20` |
-| `HEIGHT` | Number of rows (whole number, at least 1) | `HEIGHT=15` |
+| `HEIGHT` | Number of rows (whole number, at least 1) | `HEIGHT=20` |
 | `ENTRY` | Entry cell as `x,y` (inside the maze) | `ENTRY=0,0` |
-| `EXIT` | Exit cell as `x,y` (must be different from `ENTRY`) | `EXIT=19,14` |
+| `EXIT` | Exit cell as `x,y` (must be different from `ENTRY`) | `EXIT=19,19` |
 | `OUTPUT_FILE` | File the maze is written to | `OUTPUT_FILE=maze.txt` |
 | `PERFECT` | `True` for a perfect maze, `False` for a maze with loops | `PERFECT=True` |
 | `SEED` | *(optional)* A whole number, setting the same seed displays the same maze. Default `42` | `SEED=42` |
@@ -56,7 +57,17 @@ SEED=42
 
 ## Maze Algorithms
 
-For the maze, we choose to use both DFS and BFS. (why?)
+For the maze, we choose to use both Depth First Search and Breadth first search.
+
+**Why this algorithm:**
+
+- It always produces a **PERFECT** maze: every cell is reachable and there is
+  exactly one path between the two cells.
+- It is short, easy to explain and easy to test.
+- It makes long, winding corridors, which emulate a classic maze.
+- The 42 cells are set to "visited" at the start, so the
+  digging goes around them and they stay fully closed.
+
 
 ### DFS - Depth First Search
 
@@ -72,6 +83,7 @@ When it gets to a dead end, it goes back to the last valid path, and chooses the
 
 At the end, the whole maze was properly explored and the walls are now a path for our BFS to go throught.
 
+
 ### BFS - Breadth First Search
 
 BFS is an algorithm used for searching tree or graph structures level by level.
@@ -82,13 +94,95 @@ It uses a queue to track discovered but not yet explored cells.
 
 When it finally reaches its end destination, it just goes back to the fastest path back home, since it explores one level at a time, it will always be the fastest path to be found.
 
-## MazeGenerator reusable module info (!)
+### Perfect=False : Braid method
 
-## no-ant's roles in this AMAZING project
-our plan in the beggining, how it turned out, what worked better and what could be inproved
+A Perfect maze is always generated first so that every cell is connected.
+
+Then every dead end (a cell with only one open side) gets one more wall opened, with the braid method.
+
+
+This creates loops and leaves no dead ends, just like a pac-man style maze. 
+
+the limits of the maze and the 42 symbol stays untouched.
+
+
+## Reusable module (mazegen)
+
+The maze generation lives in a single class, `MazeGenerator`, inside `mazegen`. It can be reused in another project, tho it does not have a visual format, the maze can still be solved using only the class.
+
+### Install
+
+A built package is at the root of this repository
+(`mazegen-0.1.0-py3-none-any.whl`):
+
+```
+pip install mazegen-1.0.0-py3-none-any.whl
+```
+
+To build the package again from the sources:
+
+```
+pip install build
+python3 -m build
+```
+
+The files are created in `src/`.
+
+### Use
+
+```python
+from mazegen import MazeGenerator
+
+# 1. Create a generator: choose the size, coordinates of entry and exit,perfect mode, and seed
+maze = MazeGenerator(
+    width=42,
+    height=42,
+    entry=1,1,
+    exit=41,41,
+    output_file=outputfile.txt
+    perfect=True
+    seed=42
+    )
+
+# 2. Builds the maze
+maze.generate(self, rng)
+
+# 4. Get a solution: the shortest path from entry to exit
+print(maze.solve())  #returns a list os tuples
+```
+
+What you get:
+
+| You write | What it does |
+|---|---|
+| `MazeGenerator` | Creates an empty maze where every wall is closed. |
+| `generate(rng)` | Builds the maze. |
+| `solve()` | The shortest path as a list of tuples |
+
+
+## Team and project management
+
+### Roles
+
+- *asousa-p*: maze generation and solving (`mazegen.py`), config file
+  parsing and validation, output file, Makefile, packaging.
+
+- *nbaz-sil*: Classes, terminal display: path drawing; menu loop. Readme, cleanup and polish).
+
+### Planning and how it evolved: what worked and what didn't, improvements
+
+our plan in the beggining was pretty straightfoward: asousa-p would do the parsing and Perfect=True, nbaz-sil would do the Perfect=false and the display.Half Half.
+
+but noah(me) is a dumbass with ADHD and everything somehow turned into a snowball by the end of the milestone so I got the display and the polishing part, he did the rest pretty easily (parsing, algorithns and the output file)
+
+what worked: even with all of the work accumulating, I(noah) didnt feel preassured or stressed by my collegue, Antonio made sure we kept a good pace, even if it meant he had to move it by himself, and I really appreciate the consideration and effort
+
+how we could do better: planning, acting on it and improving the plan every week. we took a long time to start moving on the project, so when we finally did it we realised the depth of what we had yet to do
 
 ## Resources
-section listing external references (documentation, tutorials, etc.) and AI usage
-used, specifying for which tasks and which parts of the project. (did we use any tools?)
 
-42 Community <3
+
+- [Maze generation algorithm (Wikipedia)](https://en.wikipedia.org/wiki/Maze_generation_algorithm)
+- [Breadth-first search (Wikipedia)](https://en.wikipedia.org/wiki/Breadth-first_search)
+
+- 42 Community <3
