@@ -18,7 +18,7 @@ WALL_PALETTE: list[str] = [WHITE, RED, GREEN, PURPLE, BLUE]
 
 def colors_for(wall: str) -> list[str]:
     """Devolve [parede, entrada, saída, caminho] para uma cor de parede."""
-    entry = WHITE if wall == RED else RED
+    entry = BLUE if wall == RED else RED
     exit_color = PURPLE if wall == GREEN else GREEN
     path = BLUE if wall == WHITE else WHITE
     return [wall, entry, exit_color, path]
@@ -92,18 +92,23 @@ if __name__ == "__main__":
         if next_decision == 1:
             show = Display(
                 MazeGenerator(
-                    width, height,
-                    settings["ENTRY"], settings["EXIT"],
-                    settings["OUTPUT_FILE"], settings["PERFECT"], seed
+                    width,
+                    height,
+                    settings["ENTRY"],
+                    settings["EXIT"],
+                    settings["OUTPUT_FILE"],
+                    settings["PERFECT"],
+                    seed
                 )
             )
-            path = show.generate(rng)
+            path = show.get_path(rng)
             try:
                 write_output(
                     show.maze.grid,
                     settings["OUTPUT_FILE"],
-                    show.maze.entry, 
-                    show.maze.exit, path
+                    show.maze.entry,
+                    show.maze.exit,
+                    path
                 )
             except OutputError as e:
                 print(e)

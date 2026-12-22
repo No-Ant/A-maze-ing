@@ -23,7 +23,6 @@ def get_path(path: list[tuple[int, int]]) -> str:
     return str_path
 
 
-
 def write_output(
     grid: list[list[int]],
     file_path: str,

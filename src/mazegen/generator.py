@@ -242,7 +242,7 @@ class MazeGenerator():
                 visited.add(option)
         return []
 
-    def generate(self, rng) -> None:
+    def generate(self, rng: random.Random) -> None:
         self.rbt(rng)
         if not self.perfect:
             self.braid(rng)

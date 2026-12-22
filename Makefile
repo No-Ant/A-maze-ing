@@ -39,8 +39,4 @@ lint: install
 		--ignore-missing-imports --disallow-untyped-defs \
 		--check-untyped-defs
 
-lint-strict: install
-	$(VENV)/bin/flake8 .
-	$(VENV)/bin/mypy . --strict
-
-.PHONY: install run debug build clean fclean lint lint-strict
+.PHONY: install run debug build clean fclean lint

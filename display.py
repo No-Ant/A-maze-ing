@@ -14,7 +14,7 @@ class Display():
 
     def display_cells(self) -> list[list[int]]:
         tiles = [
-            [1 for i in range(2 * self.maze.width + 1)] 
+            [1 for i in range(2 * self.maze.width + 1)]
             for i in range(2 * self.maze.height + 1)
         ]
         for y in range(self.maze.height):
@@ -29,15 +29,22 @@ class Display():
                     tiles[ty + 1][tx] = 0
         return tiles
 
-    def display_path(self, path: list[tuple[int, int]]) -> set[tuple[int, int]]:
+    def display_path(
+        self,
+        path: list[tuple[int, int]]
+    ) -> set[tuple[int, int]]:
         tiles: set[tuple[int, int]] = set()
         for (x1, y1), (x2, y2) in zip(path, path[1:]):
-            tiles.add((2 * x1 + 1, 2 * y1 + 1))              # casa da célula de origem
-            tiles.add((2 * x2 + 1, 2 * y2 + 1))              # casa da célula de destino
-            tiles.add((x1 + x2 + 1, y1 + y2 + 1))            # casa entre as duas (a passagem)
+            tiles.add((2 * x1 + 1, 2 * y1 + 1))
+            tiles.add((2 * x2 + 1, 2 * y2 + 1))
+            tiles.add((x1 + x2 + 1, y1 + y2 + 1))
         return tiles
 
-    def display_maze(self, colors: list[str], path: str = "") -> None:
+    def display_maze(
+        self,
+        colors: list[str],
+        path: None | list[tuple[int, int]]
+    ) -> None:
         tiles = self.display_cells()
         entry_tile = (2 * self.maze.entry[0] + 1, 2 * self.maze.entry[1] + 1)
         exit_tile = (2 * self.maze.exit[0] + 1, 2 * self.maze.exit[1] + 1)
