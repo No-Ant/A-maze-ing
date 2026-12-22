@@ -51,6 +51,50 @@ class MazeGenerator():
         wall = moves[(x - nx, y - ny)][0]
         return not (self.grid[y][x] & wall)
 
+    
+
+    def is_open_cell(self, cell: tuple[int, int], closed: tuple[int, int]) -> bool:
+        x, y = cell
+        options: list[tuple[int, int]] = [
+                (x + 1, y),
+                (x - 1, y),
+                (x, y + 1),
+                (x, y - 1)
+            ]
+        options.remove(closed)
+        for option in options:
+            if not self.is_open(cell, option):
+                return False
+        return True
+
+
+    def is_open_3x3(self, x: int, y: int) -> bool:
+        if not self.is_open_cell((x + 1, y), (x + 2, y)):
+            return False
+        if not self.is_open_cell((x - 1, y), (x - 2, y)):
+            return False
+        if not self.is_open_cell((x, y + 1), (x, y + 2)):
+            return False
+        if not self.is_open_cell((x, y - 1), (x, y - 2)):
+            return False
+        return True
+        
+    
+    def find_center(self, og: tuple[int[int]], nxt: tuple[int, int]) -> tuple[int, int]:
+        
+
+
+    def creates_3x3(self, og: tuple[int, int], nxt: tuple[int, int]) -> bool:
+        x, y = og
+        nx, ny = nxt
+        if not moves[(x - nx, y - ny)][0] == N and not moves[(x - nx, y - ny)][0] == S
+           and not self.is_open((x, y), (x, y + 1)) and not self.is_open((x, y), (x, y - 1)):
+           return False
+        cx, cy = self.find_center(og, nxt)
+        return self.is_open_3x3(cx, cy)
+
+
+
     def ft_symbol(self) -> set[tuple[int, int]]:
         # if maze is too small returns no 42 symbol
         if self.width <= 7 or self.height <= 5:
