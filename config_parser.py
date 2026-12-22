@@ -1,7 +1,9 @@
 from typing import TypedDict, Any, cast
 from typing_extensions import NotRequired
 
+
 class ConfigError(Exception):
+    
     def __init__(self, message: str = "Config error!") -> None:
         super().__init__(message)
 

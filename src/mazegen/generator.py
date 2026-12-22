@@ -31,7 +31,7 @@ class MazeGenerator():
             perfect: bool,
             seed: int
               ) -> None:
-        self.grid = grid = [[15] * width for i in range(height)]
+        self.grid = [[15] * width for i in range(height)]
         self.width = width
         self.height = height
         self.entry = entry
@@ -44,17 +44,20 @@ class MazeGenerator():
     def in_bounds(self, x: int, y: int) -> bool:
         return 0 <= x < self.width and 0 <= y < self.height
 
-
     def is_open(self, og: tuple[int, int], nxt: tuple[int, int]) -> bool:
         x, y = og
         nx, ny = nxt
         wall = moves[(x - nx, y - ny)][0]
         return not (self.grid[y][x] & wall)
 
-    
-
-    def is_open_cell(self, cell: tuple[int, int], closed: tuple[int, int]) -> bool:
+    def is_open_cell(
+        self,
+        cell: tuple[int, int],
+        closed: tuple[int, int]
+    ) -> bool:
         x, y = cell
+        if not self.in_bounds(x, y):
+            return False
         options: list[tuple[int, int]] = [
                 (x + 1, y),
                 (x - 1, y),
@@ -63,10 +66,12 @@ class MazeGenerator():
             ]
         options.remove(closed)
         for option in options:
+            x, y = option
+            if not self.in_bounds(x, y):
+                return False
             if not self.is_open(cell, option):
                 return False
         return True
-
 
     def is_open_3x3(self, x: int, y: int) -> bool:
         if not self.is_open_cell((x + 1, y), (x + 2, y)):
@@ -78,22 +83,50 @@ class MazeGenerator():
         if not self.is_open_cell((x, y - 1), (x, y - 2)):
             return False
         return True
-        
-    
-    def find_center(self, og: tuple[int[int]], nxt: tuple[int, int]) -> tuple[int, int]:
-        
 
+    def find_center(
+        self,
+        og: tuple[int, int],
+        nxt: tuple[int, int]
+    ) -> tuple[int, int]:
+        x, y = og
+        nx, ny = nxt
+        opened = [moves[(x - nx, y - ny)][0]]
+        options: list[tuple[int, int]] = [
+                (x + 1, y),
+                (x - 1, y),
+                (x, y + 1),
+                (x, y - 1)
+            ]
+        for option in options:
+            nx, ny = option
+            wall = moves[(x - nx, y - ny)][0]
+            if self.is_open((x, y), (nx, ny)):
+                opened.append(wall)
+        cx = x + 1 if E in opened else x - 1
+        cy = y + 1 if S in opened else y - 1
+        return (cx, cy)
 
     def creates_3x3(self, og: tuple[int, int], nxt: tuple[int, int]) -> bool:
         x, y = og
         nx, ny = nxt
-        if not moves[(x - nx, y - ny)][0] == N and not moves[(x - nx, y - ny)][0] == S
-           and not self.is_open((x, y), (x, y + 1)) and not self.is_open((x, y), (x, y - 1)):
-           return False
+        direction = moves[(x - nx, y - ny)][0]
+        if (
+            (
+                direction != N and direction != S
+                and not self.is_open((x, y), (x, y + 1))
+                and not self.is_open((x, y), (x, y - 1))
+            )
+            or
+            (
+                direction != E and direction != W
+                and not self.is_open((x, y), (x + 1, y))
+                and not self.is_open((x, y), (x - 1, y))
+            )
+        ):
+            return False
         cx, cy = self.find_center(og, nxt)
         return self.is_open_3x3(cx, cy)
-
-
 
     def ft_symbol(self) -> set[tuple[int, int]]:
         # if maze is too small returns no 42 symbol
@@ -112,7 +145,6 @@ class MazeGenerator():
         cells = {(x + add_x, y + add_y) for (x, y) in cells}
         return cells
 
-
     def rbt(self, rng: random.Random) -> None:
         stack: list[tuple[int, int]] = [self.entry]
         visited: set[tuple[int, int]] = {self.entry}
@@ -125,7 +157,11 @@ class MazeGenerator():
                 (x, y + 1),
                 (x, y - 1)
             ]
-            options = [(nx, ny) for nx, ny in options if self.in_bounds(nx, ny) and (nx, ny) not in visited]
+            options = [
+                (nx, ny) for nx, ny in options
+                if self.in_bounds(nx, ny) and
+                (nx, ny) not in visited
+            ]
             if len(options) == 0:
                 stack.pop()
                 continue
@@ -137,7 +173,6 @@ class MazeGenerator():
             self.grid[ny][nx] &= ~nxt_bit
             stack.append((nx, ny))
             visited.add((nx, ny))
-
 
     def braid(self, rng: random.Random) -> None:
         symbol = self.ft_symbol()
@@ -156,6 +191,7 @@ class MazeGenerator():
                     options = [
                         (nx, ny) for nx, ny in options
                         if self.in_bounds(nx, ny) and
+                        not self.creates_3x3((x, y), (nx, ny)) and
                         (nx, ny) not in symbol
                     ]
                     closed = [
@@ -182,7 +218,6 @@ class MazeGenerator():
             if not change:
                 break
 
-
     def breadth_first_search(self) -> list[tuple[int, int]]:
         visited: set[tuple[int, int]] = {self.entry}
         queue = deque([(self.entry, [self.entry])])
@@ -206,7 +241,7 @@ class MazeGenerator():
                 queue.append((option, path + [option]))
                 visited.add(option)
         return []
-    
+
     def generate(self, rng) -> None:
         self.rbt(rng)
         if not self.perfect:
@@ -214,4 +249,3 @@ class MazeGenerator():
 
     def solve(self) -> list[tuple[int, int]]:
         return self.breadth_first_search()
-
