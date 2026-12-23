@@ -9,7 +9,8 @@ from typing_extensions import NotRequired
 
 
 class ConfigError(Exception):
-    """Raised when the configuration file is unreadable or has invalid values."""
+    """Raised when the configuration file is unreadable
+    or has invalid values."""
 
     def __init__(self, message: str = "Config error!") -> None:
         super().__init__(message)
@@ -73,10 +74,12 @@ def get_values(path: str) -> dict[str, Any]:
                     if not key_value[1]:
                         raise ConfigError("OUTPUT_FILE must have a value!")
                 if key_value[0] == "PERFECT":
-                    if key_value[1].strip() == "True":
+                    if key_value[1].strip() == "True" or \
+                            key_value[1].strip() == "true":
                         values[key_value[0]] = True
                         continue
-                    elif key_value[1].strip() == "False":
+                    elif key_value[1].strip() == "False" or \
+                            key_value[1].strip() == "false":
                         values[key_value[0]] = False
                         continue
                     else:

@@ -41,7 +41,8 @@ class MazeGenerator():
         entry: (x, y) coordinates of the entry cell.
         exit: (x, y) coordinates of the exit cell.
         output_file: Path where the maze will be written.
-        perfect: If True, one path between entry and exit. If False, Pac-man like maze.
+        perfect: If True, one path between entry and exit.
+        If False, Pac-man like maze.
         seed: Seed used to reproduce the same maze.
     """
 
@@ -96,7 +97,7 @@ class MazeGenerator():
         self,
         cell: tuple[int, int],
         closed: tuple[int, int]
-    ) -> bool:    
+    ) -> bool:
         """Check whether a cell is open on every side except one.
 
         Args:

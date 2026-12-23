@@ -1,4 +1,5 @@
-"""Display the maze in the terminal, with walls, entry, exit and path in colour."""
+"""Display the maze in the terminal,
+with walls, entry, exit and path in colour."""
 
 from mazegen import MazeGenerator, E, S
 import random
