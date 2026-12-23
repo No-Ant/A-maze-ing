@@ -13,8 +13,8 @@
 make install      # install VENV and dependencies
 make run          # run the program with config.txt
 make debug        # run the program in the debugger
+make build        # build the mazegen package
 make lint         # flake8 & mypy with subject flags
-make lint-strict  # flake8 & mypy --strict
 make clean        # remove __pycache__ & .mypy_cache
 make fclan        # same as clean, removes venv
 ```
@@ -33,13 +33,13 @@ make fclan        # same as clean, removes venv
 
 | Key | Meaning | Example |
 |---|---|---|
-| `WIDTH` | Number of columns (whole number, at least 1) | `WIDTH=20` |
-| `HEIGHT` | Number of rows (whole number, at least 1) | `HEIGHT=20` |
+| `WIDTH` | Number of columns (whole number, at least 3) | `WIDTH=20` |
+| `HEIGHT` | Number of rows (whole number, at least 3) | `HEIGHT=20` |
 | `ENTRY` | Entry cell as `x,y` (inside the maze) | `ENTRY=0,0` |
 | `EXIT` | Exit cell as `x,y` (must be different from `ENTRY`) | `EXIT=19,19` |
 | `OUTPUT_FILE` | File the maze is written to | `OUTPUT_FILE=maze.txt` |
-| `PERFECT` | `True` for a perfect maze, `False` for a maze with loops | `PERFECT=True` |
-| `SEED` | *(optional)* A whole number, setting the same seed displays the same maze. Default `42` | `SEED=42` |
+| `PERFECT` | `True` for a perfect maze, `False` for a braided maze | `PERFECT=True` |
+| `SEED` | *(optional)* A whole number, setting the same seed displays the same sequence of mazes. Default `42` | `SEED=42` |
 
 
 Example of `config.txt`:
@@ -103,7 +103,7 @@ Then every dead end (a cell with only one open side) gets one more wall opened, 
 
 This creates loops and leaves no dead ends, just like a pac-man style maze. 
 
-the limits of the maze and the 42 symbol stays untouched.
+The limits of the maze and the 42 symbol stays untouched.
 
 
 ## Reusable module (mazegen)
@@ -119,19 +119,11 @@ A built package is at the root of this repository
 pip install mazegen-1.0.0-py3-none-any.whl
 ```
 
-To build the package again from the sources:
-
-```
-pip install build
-python3 -m build
-```
-
-The files are created in `src/`.
-
 ### Use
 
 ```python
 from mazegen import MazeGenerator
+from random import Random
 
 # 1. Create a generator: choose the size, coordinates of entry and exit,perfect mode, and seed
 maze = MazeGenerator(
@@ -145,7 +137,7 @@ maze = MazeGenerator(
     )
 
 # 2. Builds the maze
-maze.generate(self, rng)
+maze.generate(self, Random(self.seed))
 
 # 4. Get a solution: the shortest path from entry to exit
 print(maze.solve())  #returns a list os tuples
@@ -156,7 +148,7 @@ What you get:
 | You write | What it does |
 |---|---|
 | `MazeGenerator` | Creates an empty maze where every wall is closed. |
-| `generate(rng)` | Builds the maze. |
+| `generate(Random(self.seed))` | Builds the maze. |
 | `solve()` | The shortest path as a list of tuples |
 
 
@@ -175,7 +167,7 @@ our plan in the beggining was pretty straightfoward: asousa-p would do the parsi
 
 but noah(me) is a dumbass with ADHD and everything somehow turned into a snowball by the end of the milestone so I got the display and the polishing part, he did the rest pretty easily (parsing, algorithns and the output file)
 
-what worked: even with all of the work accumulating, I(noah) didnt feel preassured or stressed by my collegue, Antonio made sure we kept a good pace, even if it meant he had to move it by himself, and I really appreciate the consideration and effort
+what worked: even with all of the work accumulating, I (noah) didnt feel preassured or stressed by my collegue, Antonio made sure we kept a good pace, even if it meant he had to move it by himself, and I really appreciate the consideration and effort
 
 how we could do better: planning, acting on it and improving the plan every week. we took a long time to start moving on the project, so when we finally did it we realised the depth of what we had yet to do
 
@@ -186,3 +178,9 @@ how we could do better: planning, acting on it and improving the plan every week
 - [Breadth-first search (Wikipedia)](https://en.wikipedia.org/wiki/Breadth-first_search)
 
 - 42 Community <3
+
+- AI was used mostly to help with understanding of Makefile usage in python, the uv package manager,
+
+  debbuging (when we couldn´t suffer no more) and writing proper docstrings.
+
+- All implementations, testing and final code decisions were completed manually.
